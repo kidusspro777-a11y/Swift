@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Swift Invite Earn</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+Ethiopic:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#04070d;--blue:#2ea8ff;--orange:#ff8a1f;--green:#19e68c;--text:#f2f9ff;--mut:#97b8d6;--ink:#050b14;--sp:cubic-bezier(.3,1.5,.5,1)}
+*{box-sizing:border-box;font-weight:800;font-family:'Fredoka','Noto Sans Ethiopic',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+input{user-select:text}
+body{margin:0;color:var(--text);min-height:100vh;padding:14px 14px 104px;overflow-x:hidden;background:var(--bg)}
+/* top glow like the reference */
+.glow{position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(120% 55% at 50% -8%,#ffb347 0,#ff8a1f 22%,#e65100 48%,transparent 72%),
+ radial-gradient(60% 40% at 0% 100%,#ff6a0055,transparent 70%),
+ radial-gradient(60% 40% at 100% 85%,#ff9d2e40,transparent 70%),
+ linear-gradient(#2a1205 0,#0a0604 60%)}
+.glow::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 30% at 50% 0,#ffd08a88,transparent);animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.card,nav,.toast,.fxcard{background:linear-gradient(145deg,#ffffff30,#ffffff0a 50%,#2ea8ff12);backdrop-filter:blur(26px) saturate(200%);-webkit-backdrop-filter:blur(26px) saturate(200%);border:1px solid #ffffff3d;box-shadow:inset 0 1.5px 0 #ffffff77,inset 0 -1px 0 #ffffff1c,0 12px 36px #0000006b,0 0 28px #2ea8ff22}
+.card{border-radius:26px;padding:16px;margin:12px 0;position:relative;overflow:hidden;animation:pop .38s var(--sp) both}
+.card::before{content:"";position:absolute;top:0;left:-70%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffff2e,transparent);transform:skewX(-20deg);animation:shine 7s infinite}
+@keyframes shine{0%,75%{left:-70%}100%{left:140%}}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+#app .card:nth-child(2){animation-delay:.05s}#app .card:nth-child(3){animation-delay:.1s}#app .card:nth-child(4){animation-delay:.15s}#app .card:nth-child(5){animation-delay:.2s}
+.top{display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px}.logo svg{filter:drop-shadow(0 0 14px var(--blue));animation:wob 3.5s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(7deg) scale(1.07)}}
+h1{font-size:19px;margin:0;background:linear-gradient(90deg,#fff,var(--blue) 50%,var(--orange));-webkit-background-clip:text;color:transparent}
+.prof{display:flex;align-items:center;gap:14px}
+.av{width:70px;height:70px;border-radius:50%;border:3px solid var(--orange);box-shadow:0 0 0 4px #ff8a1f33,0 0 26px var(--orange);object-fit:cover;background:linear-gradient(135deg,var(--blue),var(--green));display:grid;place-items:center;font-size:30px;color:var(--ink);animation:ring 2.6s infinite}
+@keyframes ring{50%{box-shadow:0 0 0 9px #ff8a1f11,0 0 36px var(--blue)}}
+.hi{font-size:21px}.hi span{display:inline-block;animation:wave 1.8s infinite;transform-origin:70% 70%}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(18deg)}20%,40%{transform:rotate(-12deg)}}
+.id{display:inline-block;margin-top:4px;background:#050b1488;border:1px solid #ffffff2e;border-radius:20px;padding:3px 11px;font-size:12px;color:var(--blue)}
+.bal{font-size:40px;color:var(--orange);text-shadow:0 0 22px #ff8a1f88}
+.mut{color:var(--mut);font-size:12px;letter-spacing:.3px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.grid div{background:#050b1466;border-radius:16px;padding:10px 4px;text-align:center;border:1px solid #ffffff1f}
+.grid b{display:block;font-size:19px;color:var(--green)}
+/* liquid buttons */
+button{position:relative;overflow:hidden;border:0;border-radius:20px;padding:14px;color:var(--ink);font-size:15px;width:100%;margin-top:10px;cursor:pointer;background:linear-gradient(180deg,#ffc37a,var(--orange) 55%,#e66a00);box-shadow:inset 0 2px 0 #ffffffaa,inset 0 -3px 0 #0000002e,0 6px 0 #8a3d00,0 12px 24px #ff8a1f55;transition:transform .14s var(--sp),box-shadow .14s}
+button.g{background:linear-gradient(180deg,#9dffd0,var(--green) 55%,#0fb870);box-shadow:inset 0 2px 0 #ffffffaa,inset 0 -3px 0 #0000002e,0 6px 0 #07673c,0 12px 24px #19e68c55}
+button.b{background:linear-gradient(180deg,#9fd8ff,var(--blue) 55%,#0b7fd6);box-shadow:inset 0 2px 0 #ffffffaa,inset 0 -3px 0 #0000002e,0 6px 0 #0a4a80,0 12px 24px #2ea8ff55}
+button.alt{background:linear-gradient(180deg,#ffffff3d,#ffffff14);color:var(--text);box-shadow:inset 0 2px 0 #ffffff66,0 6px 0 #02050acc}
+button.red{background:linear-gradient(180deg,#ff8aa0,#ff4d6d);width:auto;padding:6px 12px;margin:0;box-shadow:0 4px 0 #7a1226}
+button:active{transform:translateY(5px) scale(.97);box-shadow:inset 0 2px 0 #ffffff88,0 1px 0 #0006,0 4px 12px #0005}
+button .rip{position:absolute;border-radius:50%;background:#fffa;transform:scale(0);animation:rip .5s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+input{width:100%;padding:13px;border-radius:16px;border:2px solid #ffffff3a;background:#050b1488;color:var(--text);margin-top:10px;font-size:14px;outline:none;transition:.2s}
+input:focus{border-color:var(--blue);box-shadow:0 0 20px #2ea8ff77}
+nav{position:fixed;bottom:12px;left:12px;right:12px;display:flex;border-radius:28px;padding:6px;z-index:5}
+nav a{flex:1;text-align:center;font-size:11px;color:var(--mut);padding:8px 2px;border-radius:22px;transition:.28s var(--sp)}
+nav a.on{color:var(--ink);background:linear-gradient(180deg,#ffc37a,var(--orange));transform:translateY(-7px) scale(1.08);box-shadow:0 8px 18px #ff8a1f77}
+nav a:active{transform:scale(.9)}
+nav a i{display:block;font-style:normal;font-size:20px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #ffffff1f;font-size:13px}
+.ok{color:var(--green)}.bad{color:#ff7a90}
+.bar{height:14px;background:#050b1488;border-radius:10px;overflow:hidden;margin-top:8px;border:1px solid #ffffff22}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--orange) 0 10px,#ffb25e 10px 20px);background-size:28px 28px;animation:stripe .8s linear infinite;transition:width .8s var(--sp);border-radius:10px}
+@keyframes stripe{to{background-position:28px 0}}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:11px 18px;border-radius:20px;z-index:99;font-size:13px;animation:drop .35s var(--sp)}
+@keyframes drop{from{transform:translate(-50%,-80px)}}
+.view{animation:slide .3s cubic-bezier(.2,1,.3,1)}
+@keyframes slide{from{opacity:0;transform:translateX(28px)}}
+/* live log */
+.live{display:flex;align-items:center;gap:8px}.dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 var(--green);animation:ping 1.5s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px #19e68c00}100%{box-shadow:0 0 0 0 #19e68c00}}
+.lg{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff1c;animation:lgin .45s var(--sp)}
+@keyframes lgin{from{opacity:0;transform:translateX(-30px) scale(.9)}}
+.lg .ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--green),var(--blue));font-size:18px}
+.lg .u{flex:1;font-size:13px}.lg .a{color:var(--orange);font-size:15px}
+/* withdraw fx */
+.fx{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#02040acc;backdrop-filter:blur(8px);animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.fxcard{width:84%;max-width:340px;border-radius:34px;padding:26px 18px;text-align:center;position:relative;overflow:hidden;min-height:290px;animation:pop .4s var(--sp)}
+.vault{font-size:78px;animation:vb .45s infinite alternate;display:inline-block;filter:drop-shadow(0 0 22px var(--orange))}
+@keyframes vb{to{transform:scale(1.12) rotate(5deg)}}
+.coin{position:absolute;top:-30px;font-size:30px;animation:fall .9s ease-in forwards}
+@keyframes fall{to{top:150px;opacity:.2;transform:rotate(540deg) scale(.4)}}
+.fly{animation:fly .8s cubic-bezier(.6,-.4,.8,.4) forwards!important}
+@keyframes fly{to{transform:translateY(-420px) scale(.3) rotate(-20deg);opacity:0}}
+.chk{width:110px;height:110px;margin:0 auto}
+.chk circle{stroke-dasharray:300;stroke-dashoffset:300;animation:dr .6s .1s forwards}
+.chk path{stroke-dasharray:80;stroke-dashoffset:80;animation:dr .4s .6s forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:101;animation:cf 2.2s ease-out forwards}
+@keyframes cf{to{transform:translateY(105vh) rotate(720deg)}}
+.step{margin-top:12px;font-size:16px;min-height:24px}
+.tapwrap{display:grid;place-items:center;padding:14px 0 6px}
+.tapbtn{width:230px;height:230px;border-radius:50%;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;background:radial-gradient(circle at 35% 28%,#c8e8ff,var(--blue) 45%,#0a4fa8);box-shadow:inset 0 6px 0 #ffffffaa,inset 0 -16px 30px #00000055,0 0 0 10px #2ea8ff22,0 0 64px #2ea8ffaa,0 14px 0 #08306a;transition:transform .07s,box-shadow .07s}
+.tapbtn.p,.tapbtn:active{transform:translateY(11px) scale(.96);box-shadow:inset 0 6px 0 #ffffffaa,inset 0 -16px 30px #00000055,0 0 0 16px #2ea8ff33,0 0 90px #ff8a1f99,0 3px 0 #08306a}
+.tapbtn svg{pointer-events:none;filter:drop-shadow(0 5px 10px #0007)}
+.tapbtn.off{filter:grayscale(.85) brightness(.55)}
+.fl{position:fixed;pointer-events:none;color:var(--orange);font-size:20px;z-index:60;text-shadow:0 0 12px #ff8a1f;animation:fl .9s ease-out forwards}
+@keyframes fl{to{transform:translateY(-95px) scale(1.35);opacity:0}}
+
+/* ===== TAP v2 ===== */
+.stage2{position:relative;width:260px;height:260px;display:grid;place-items:center}
+.stage2 .tapbtn{width:190px;height:190px;position:relative;z-index:2;transform:perspective(500px) rotateX(var(--rx,0)) rotateY(var(--ry,0))}
+.stage2 .tapbtn.p,.stage2 .tapbtn:active{transform:perspective(500px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) translateY(9px) scale(.95)}
+.ringsvg{position:absolute;inset:0;transform:rotate(-90deg);z-index:1}
+.ringsvg circle{fill:none;stroke-width:9;stroke-linecap:round}
+.rbg{stroke:#ffffff22}
+.rfg{stroke:var(--green);stroke-dasharray:741.4;transition:stroke-dashoffset .25s,stroke .3s;filter:drop-shadow(0 0 8px var(--green))}
+.rfg.low{stroke:#ff4d6d;filter:drop-shadow(0 0 8px #ff4d6d)}
+.orbit{position:absolute;inset:0;animation:spin 6s linear infinite;z-index:0}
+.orbit i{position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;background:var(--orange);box-shadow:0 0 14px var(--orange)}
+.stage2.hot .orbit{animation-duration:1.2s}
+.stage2.hot .tapbtn{box-shadow:inset 0 6px 0 #ffffffaa,inset 0 -16px 30px #00000055,0 0 0 12px #ff8a1f33,0 0 90px #ff8a1fcc,0 14px 0 #08306a}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wave{position:absolute;width:190px;height:190px;border-radius:50%;border:4px solid #fff;opacity:.9;z-index:1;pointer-events:none;animation:wv .6s ease-out forwards}
+@keyframes wv{to{transform:scale(1.6);opacity:0}}
+.sp{position:fixed;width:8px;height:8px;border-radius:50%;z-index:61;pointer-events:none;animation:spk .7s ease-out forwards}
+@keyframes spk{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+.combo{text-align:center;font-size:24px;min-height:34px;color:var(--orange);text-shadow:0 0 16px #ff8a1f}
+.combo.bump{animation:bump .25s var(--sp)}
+@keyframes bump{from{transform:scale(1.6)}}
+.shake{animation:shk .4s}
+@keyframes shk{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.bonuschip{background:linear-gradient(180deg,#ffc37a,var(--orange));color:var(--ink);border-radius:12px;padding:2px 9px;font-size:11px;margin-left:6px}
+.dots{display:flex;gap:8px;justify-content:center;margin:12px 0 4px}
+.dots i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-style:normal;border:2px dashed #ffffff44;color:var(--mut);font-size:15px;transition:.3s var(--sp)}
+.dots i.f{background:linear-gradient(135deg,var(--green),var(--blue));color:var(--ink);border:2px solid #fff;box-shadow:0 0 18px #19e68c99;transform:scale(1.08)}
+.rw{font-size:56px;color:var(--orange);text-shadow:0 0 26px #ff8a1f;animation:bump .4s var(--sp)}
+
+/* ===== LIQUID GLASS LOCK + TASK POPUP ===== */
+textarea{width:100%;padding:13px;border-radius:16px;border:2px solid #ffffff3a;background:#050b1488;color:var(--text);margin-top:10px;font-size:14px;outline:none;min-height:90px;resize:vertical;user-select:text}
+textarea:focus{border-color:var(--blue);box-shadow:0 0 20px #2ea8ff77}
+.ov{position:fixed;inset:0;display:flex;overflow-y:auto;padding:20px 16px;background:#02040a99;backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);animation:fade .25s}
+#lock .ov{z-index:90}#pop .ov{z-index:80}
+.blob{position:fixed;border-radius:50%;filter:blur(30px);pointer-events:none;animation:float 7s ease-in-out infinite alternate}
+.blob.o{width:230px;height:230px;background:#ff8a1fcc;top:4%;left:-60px}
+.blob.u{width:260px;height:260px;background:#2ea8ffbb;bottom:2%;right:-80px;animation-delay:-3s}
+@keyframes float{to{transform:translate(50px,60px) scale(1.2)}}
+.glass{position:relative;margin:auto;width:100%;max-width:370px;border-radius:36px;padding:24px 18px 18px;text-align:center;overflow:hidden;background:linear-gradient(150deg,#ffffff38,#ffffff0d 42%,#2ea8ff1f 75%,#ff8a1f2b);backdrop-filter:blur(30px) saturate(220%);-webkit-backdrop-filter:blur(30px) saturate(220%);border:1px solid #ffffff55;box-shadow:inset 0 2px 0 #ffffff99,inset 0 -2px 0 #ffffff22,inset 0 0 30px #ffffff14,0 24px 60px #000a,0 0 50px #2ea8ff44;animation:pop .45s var(--sp)}
+.glass::before{content:"";position:absolute;top:0;left:-70%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffff33,transparent);transform:skewX(-20deg);animation:shine 5s infinite;pointer-events:none}
+.orb{width:120px;height:120px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 25%,#ffffffaa,#ffffff1f 30%,#2ea8ff33 65%,#ff8a1f66);border:1px solid #ffffff77;box-shadow:inset 0 5px 14px #ffffff66,inset 0 -12px 22px #ff8a1f55,0 0 46px #ff8a1f88;animation:float2 3s ease-in-out infinite}
+@keyframes float2{50%{transform:translateY(-7px)}}
+.shackle{transition:transform .5s var(--sp);transform-origin:68px 46px}
+.open .shackle{transform:translateY(-9px) rotate(32deg)}
+.glass h2{margin:4px 0 6px;font-size:21px}
+.chrow{display:flex;align-items:center;gap:10px;margin-top:9px;padding:10px 10px 10px 12px;border-radius:20px;text-align:left;font-size:14px;background:#050b1455;border:1px solid #ffffff2e;box-shadow:inset 0 1px 0 #ffffff33}
+.chrow.in{border-color:#19e68c99;background:#19e68c1f}
+.chrow span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.chrow button{width:auto;margin:0 0 4px;padding:8px 16px}
+.x{position:absolute!important;top:12px;right:12px;width:38px;height:38px;padding:0;margin:0;border-radius:50%;z-index:3}
+.amt{display:inline-block;margin:8px 0;padding:8px 20px;border-radius:22px;font-size:26px;color:var(--ink);background:linear-gradient(180deg,#ffc37a,var(--orange));box-shadow:inset 0 2px 0 #ffffffaa,0 0 28px #ff8a1f99}
+.box{margin-top:10px;padding:12px;border-radius:18px;text-align:left;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;background:#050b1477;border:1px solid #2ea8ff55;user-select:text}
+.box *{user-select:text}
+</style></head><body>
+<div class="glow"></div>
+<div class="top"><div class="logo">
+<svg width="46" height="46" viewBox="0 0 100 100"><polygon points="50,4 58,30 80,20 70,42 96,50 70,58 82,84 56,70 50,96 42,70 18,82 30,58 4,50 30,42 18,20 42,30" fill="#2ea8ff" stroke="#2ea8ff" stroke-width="9" stroke-linejoin="round"/><ellipse cx="42" cy="50" rx="4.5" ry="6.5" fill="#04070d"/><ellipse cx="58" cy="50" rx="4.5" ry="6.5" fill="#04070d"/></svg>
+<h1>Swift Invite Earn</h1></div><button class="lang alt" id="lang" onclick="toggleLang()" style="width:auto;margin:0;padding:8px 14px;font-size:12px"></button></div>
+<div id="app"></div><nav id="nav"></nav><div id="pop"></div><div id="lock"></div>
+<script>
+/* ================= CONFIG ================= */
+// The bot token lives ONLY on the server (server.js). Never put it in this file.
+const CONFIG={
+  API:"/api",                 // same server that serves this page
+  LOG_CHANNEL:"@swiftpaymentLog",
+  SWT_RATE:0.1,               // 1 SWT = 0.1 Birr
+};
+const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();tg?.setHeaderColor?.("#e65100");tg?.setBackgroundColor?.("#0a0604");
+const TU=tg?.initDataUnsafe?.user||{id:0,first_name:""};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"'`]/g,c=>"&#"+c.charCodeAt(0)+";");
+const ago=ts=>{const s=(Date.now()-ts)/1e3;return s<60?"now":s<3600?Math.floor(s/60)+"m":s<86400?Math.floor(s/3600)+"h":Math.floor(s/86400)+"d"};
+
+/* ================= LANGUAGE ================= */
+const I={en:{hi:"Hi",bal:"YOUR BALANCE",refs:"Referrals",per:"Per invite",min:"Min payout",unlock:"WITHDRAW UNLOCK",ref:"referrals",link:"YOUR INVITE LINK",share:"🚀 Share & Earn",copy:"📋 Copy Link",copied:"Copied 🔗",home:"Home",join:"Join",top:"Top",wd:"Withdraw",admin:"Admin",must:"JOIN ALL CHANNELS TO BE ELIGIBLE",none:"No channels required yet.",jbtn:"Join",verify:"✅ I Joined – Verify",elig:"✔ You are eligible",nelig:"✖ Not verified yet",notj:"You haven't joined all channels ❌",board:"🏆 TOP INVITERS",first:"Be the first!",reqwd:"REQUEST WITHDRAWAL",balance:"Balance",eligible:"Eligible",yes:"Yes",joinfirst:"Join channels first",addr:"Telebirr / CBE account number",wdall:"💸 Withdraw All",note:"Proof is posted publicly in",dupe:"⚠️ Another account was already used on this device. Referral rewards are disabled for you.",banned:"🚫 You are banned",lvl:["🌱 Rookie","🥉 Bronze","🥈 Silver","🥇 Gold","💎 Diamond"],s1:"Counting your Birr…",s2:"Packing your vault…",s3:"Sending to admin…",done:"Request Sent! 🎉",wait:"Admin will pay & post proof in the log.",ch:"CHANNELS (bot must be admin there)",addch:"➕ Add Channel",set:"SETTINGS",save:"💾 Save",wds:"WITHDRAWALS",users:"USERS",rew:"Reward per referral (Birr)",mn:"Min withdraw (Birr)",mr:"Referrals needed",b:"Birr",live:"LIVE PAYOUTS",nolog:"No payouts yet",paid:"paid",proof:"📸 Approve + Send Proof",posted:"Posted to log ✅",needref:"Referrals needed: ",minw:"Min withdraw: ",tap:"Tap",left:"Taps left",resets:"Resets in",upg:"UPGRADE TAP LIMIT",watch:"📺 Watch Ad",adof:"ads watched",maxlvl:"Max level reached 🔥",adsdone:"Ad watched ✅",adfail:"Ad not completed ❌",tapup:"Tap limit upgraded! 🚀",full:"Limit reached – wait for reset or upgrade"},
+am:{hi:"ሰላም",bal:"ቀሪ ሂሳብዎ",refs:"ጋባዦች",per:"ለአንድ ግብዣ",min:"ዝቅተኛ ክፍያ",unlock:"ገንዘብ ማውጫ መክፈቻ",ref:"ጋባዦች",link:"የግብዣ ሊንክዎ",share:"🚀 አጋራና ተቀበል",copy:"📋 ሊንክ ቅዳ",copied:"ተቀድቷል 🔗",home:"ዋና",join:"ቻናል",top:"ከፍተኛ",wd:"ማውጫ",admin:"አድሚን",must:"ብቁ ለመሆን ሁሉንም ቻናሎች ይቀላቀሉ",none:"እስካሁን የሚያስፈልግ ቻናል የለም።",jbtn:"ቀላቀል",verify:"✅ ተቀላቅያለሁ – አረጋግጥ",elig:"✔ ብቁ ነዎት",nelig:"✖ አልተረጋገጠም",notj:"ሁሉንም ቻናሎች አልተቀላቀሉም ❌",board:"🏆 ከፍተኛ ጋባዦች",first:"የመጀመሪያው ይሁኑ!",reqwd:"ገንዘብ ለማውጣት ጥያቄ",balance:"ቀሪ ሂሳብ",eligible:"ብቁነት",yes:"አዎ",joinfirst:"መጀመሪያ ቻናሎችን ይቀላቀሉ",addr:"ቴሌብር / ሲቢኢ የሂሳብ ቁጥር",wdall:"💸 ሁሉንም አውጣ",note:"ማረጋገጫው በይፋ ይለጠፋል በ",dupe:"⚠️ በዚህ መሣሪያ ሌላ አካውንት ተጠቅሟል። የግብዣ ሽልማት አይሰራልዎትም።",banned:"🚫 ታግደዋል",lvl:["🌱 ጀማሪ","🥉 ነሐስ","🥈 ብር","🥇 ወርቅ","💎 አልማዝ"],s1:"ብርዎን በመቁጠር ላይ…",s2:"ካዝናዎን በማዘጋጀት ላይ…",s3:"ወደ አድሚን በመላክ ላይ…",done:"ጥያቄ ተልኳል! 🎉",wait:"አድሚን ከፍሎ ማረጋገጫ ይለጥፋል።",ch:"ቻናሎች (ቦቱ አድሚን መሆን አለበት)",addch:"➕ ቻናል ጨምር",set:"ቅንብሮች",save:"💾 አስቀምጥ",wds:"የገንዘብ ጥያቄዎች",users:"ተጠቃሚዎች",rew:"ለአንድ ግብዣ ሽልማት (ብር)",mn:"ዝቅተኛ ማውጫ (ብር)",mr:"የሚያስፈልግ ጋባዥ",b:"ብር",live:"ቀጥታ ክፍያዎች",nolog:"እስካሁን ክፍያ የለም",paid:"ተከፍሏል",proof:"📸 ፍቀድ + ማረጋገጫ ላክ",posted:"ወደ ሎግ ተለጥፏል ✅",needref:"የሚያስፈልግ ጋባዥ: ",minw:"ዝቅተኛ ማውጫ: ",tap:"ንካ",left:"የቀሩ ንካዎች",resets:"ዳግም ይጀምራል በ",upg:"የንካ ገደብ ያሳድጉ",watch:"📺 ማስታወቂያ እይ",adof:"ማስታወቂያ ታይቷል",maxlvl:"ከፍተኛ ደረጃ ደርሰዋል 🔥",adsdone:"ማስታወቂያ ታይቷል ✅",adfail:"ማስታወቂያ አልተጠናቀቀም ❌",tapup:"የንካ ገደብ ተሻሽሏል! 🚀",full:"ገደብ ደርሷል – ዳግም እስኪጀምር ይጠብቁ ወይም ያሳድጉ"}};
+let L=localStorage.lang||(tg?.initDataUnsafe?.user?.language_code==="am"?"am":"en");
+const t=k=>I[L][k];
+function toggleLang(){L=L==="en"?"am":"en";localStorage.lang=L;document.documentElement.lang=L;render();showLock();if(popId!==null){popId=null;$("#pop").innerHTML="";maybePop()}}
+const money=n=>parseFloat((+n).toFixed(4))+" "+t("b");
+const swtFmt=n=>(+n).toFixed(3)+" SWT";
+const toBirr=n=>(+n)*CONFIG.SWT_RATE;
+const totalBirr=u=>(+u.bal)+toBirr(u.swt||0);
+
+/* ============ API LAYER ============ */
+function deviceId(){try{return localStorage.swiftDev||(localStorage.swiftDev=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join(""))}catch(e){return""}}
+async function api(action,data={}){
+  try{
+    const r=await fetch(CONFIG.API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,data,initData:tg?.initData||"",device:deviceId()})});
+    const j=await r.json();
+    if(j.locked){ST.joined=false;ST.gate=j.gate;showLock()}
+    return j;
+  }catch(e){return{ok:false,net:true,msg:t("neterr")}}
+}
+
+/* ================= UI ================= */
+let ST={tab:"home"};
+const toast=m=>{const e=document.createElement("div");e.className="toast";e.style.zIndex=200;e.textContent=m;document.body.appendChild(e);tg?.HapticFeedback?.notificationOccurred("success");setTimeout(()=>e.remove(),2400)};
+const IS_ADMIN=()=>!!ST.isAdmin;
+const link=()=>ST.link||"";
+const copy=x=>{navigator.clipboard?.writeText(x||link());toast(t("copied"))};
+const share=()=>{const u=`https://t.me/share/url?url=${encodeURIComponent(link())}&text=${encodeURIComponent(L==="am"?"🚀 Swift Invite Earn ተቀላቀሉ፤ ጓደኞችን ጋብዘው ብር ያግኙ!":"🚀 Join Swift Invite Earn & get paid for inviting friends!")}`;tg?tg.openTelegramLink(u):window.open(u)};
+const lvl=r=>t("lvl")[r>=100?4:r>=50?3:r>=20?2:r>=5?1:0];
+const joinCh=c=>{const u="https://t.me/"+c.replace("@","");tg?tg.openTelegramLink(u):window.open(u)};
+const tabs=()=>[["home","🏠",t("home")],["tap","👆",t("tap")],["tasks","📢",t("tasksN")],["board","🏆",t("top")],["wd","💸",t("wd")],...(IS_ADMIN()?[["admin","🛠",t("admin")]]:[])];
+function navr(){$("#nav").innerHTML=tabs().map(x=>`<a class="${ST.tab===x[0]?"on":""}" onclick="go('${x[0]}')"><i>${x[1]}</i>${x[2]}</a>`).join("")}
+async function go(x){await flush();tg?.HapticFeedback?.selectionChanged();ST.tab=x;if(x==="board"){const r=await api("board");if(r.ok)Object.assign(ST,r)}render()}
+async function act(a,d){const r=await api(a,d);if(r.msg)toast(r.msg);if(r.ok)Object.assign(ST,r);render();return r}
+document.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;const r=document.createElement("span"),s=Math.max(b.offsetWidth,40),p=b.getBoundingClientRect();r.className="rip";r.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-p.left-s/2}px;top:${e.clientY-p.top-s/2}px`;b.appendChild(r);setTimeout(()=>r.remove(),500);tg?.HapticFeedback?.impactOccurred("light")});
+
+const logHTML=()=>(ST.log||[]).map(x=>`<div class="lg"><div class="ic">💸</div><div class="u">${esc(x.name)}<br><span class="mut">🆔 ${esc(x.uid)} · ${ago(x.ts)}</span></div><div class="a">+${money(x.amt)}</div></div>`).join("")||`<div class="mut" style="margin-top:8px">${t("nolog")}</div>`;
+
+function render(){
+  navr();$("#lang").textContent=L==="en"?"አማ":"EN";
+  const u=ST.user,S=ST.set;if(!u)return;const el=$("#app");
+  if(u.banned){el.innerHTML=`<div class="card bad">${t("banned")}</div>`;return}
+  let h="";
+  if(ST.tab==="home"){
+    const pr=Math.min(100,u.refs/S.minRefs*100),pic=esc(TU.photo_url||""),ini=esc((TU.first_name||"?")[0].toUpperCase());
+    h=`<div class="card"><div class="prof">${pic?`<img class="av" src="${pic}" onerror="this.outerHTML='<div class=av>${ini}</div>'">`:`<div class="av">${ini}</div>`}
+    <div><div class="hi">${t("hi")}, ${esc(TU.first_name)} <span>👋</span></div><div class="id" onclick="copy('${TU.id}')">🆔 ${TU.id}</div><div class="mut" style="margin-top:6px">${lvl(u.refs)}</div></div></div></div>
+    <div class="card"><div class="mut">${t("bal")}</div><div class="bal">${money(totalBirr(u))}</div><div class="mut" style="margin-top:4px">🪙 ${swtFmt(u.swt||0)} · 1 SWT = ${CONFIG.SWT_RATE} ${t("b")}</div>
+    <div class="grid"><div><b>${u.refs}</b><span class="mut">${t("refs")}</span></div><div><b>${S.reward}</b><span class="mut">${t("per")}</span></div><div><b>${S.min}</b><span class="mut">${t("min")}</span></div></div></div>
+    <div class="card"><div class="mut">${t("unlock")} • ${u.refs}/${S.minRefs} ${t("ref")}</div><div class="bar"><i style="width:${pr}%"></i></div></div>
+    <div class="card"><div class="mut">${t("link")}</div><input readonly value="${esc(link())}" onclick="copy()"><button class="g" onclick="share()">${t("share")}</button><button class="alt" onclick="copy()">${t("copy")}</button></div>
+    <div class="card"><div class="live"><span class="dot"></span><span class="mut">${t("live")}</span></div><div id="logbox">${logHTML()}</div></div>
+    ${u.dupe?`<div class="card bad">${t("dupe")}</div>`:""}`;
+  }
+  if(ST.tab==="tasks")h=`<div class="card"><div class="mut">🎁 ${t("tasksT")}</div>${taskRows(u)}</div>
+    <div class="card"><div class="mut">🎟 ${t("promo")}</div><input id="pcode" placeholder="SWT-XXXXX-XXXXX" style="text-transform:uppercase"><button class="g" onclick="redeemPromo()">${t("redeem")}</button></div>`;
+  if(ST.tab==="board")h=`<div class="card"><div class="mut">${t("board")}</div>${(ST.board||[]).map((b,i)=>`<div class="row"><span>${["🥇","🥈","🥉"][i]||(i+1)+"."} ${esc(b.name)}</span><span class="ok">${b.refs}</span></div>`).join("")||`<div class="mut">${t("first")}</div>`}</div>`;
+  if(ST.tab==="wd")h=`<div class="card"><div class="mut">${t("reqwd")}</div>
+    <div class="row"><span>${t("balance")}</span><span class="bal" style="font-size:16px">${money(totalBirr(u))}</span></div>
+    <div class="row"><span>🪙 SWT</span><span class="ok">${swtFmt(u.swt||0)}</span></div>
+    <div class="row"><span>${t("min")}</span><span>${money(S.min)}</span></div>
+    <div class="row"><span>${t("mr")}</span><span class="${u.refs>=S.minRefs?"ok":"bad"}">${u.refs}/${S.minRefs}</span></div>
+    <div class="row"><span>${t("eligible")}</span><span class="${u.verified?"ok":"bad"}">${u.verified?t("yes"):t("joinfirst")}</span></div>
+    <input id="addr" placeholder="${t("addr")}"><button onclick="doWd()">${t("wdall")}</button>
+    <div class="mut" style="margin-top:10px">${t("note")} ${CONFIG.LOG_CHANNEL}</div></div>`;
+  if(ST.tab==="tap")h=tapUI();
+  if(ST.tab==="admin"&&IS_ADMIN())h=adminUI();
+  el.innerHTML=`<div class="view">${h}</div>`;
+}
+/* ===== TASKS ===== */
+const openTasks=()=>(ST.tasks||[]).filter(k=>!(ST.user.done||[]).includes(k.id));
+const waiting=id=>(ST.pendingTasks||[]).includes(id);
+const taskRows=()=>openTasks().map(k=>`<div class="row"><span>📌 ${esc(k.title)}<br><span class="mut">+${money(k.reward)}</span></span>${waiting(k.id)?`<span class="mut">⏳ ${t("review")}</span>`:`<button class="b" style="width:auto;padding:8px 18px;margin:0 0 4px" onclick="taskDetail(${k.id})">${t("view")}</button>`}</div>`).join("")||`<div class="mut" style="margin-top:8px">${t("spnone")}</div>`;
+let popId=null;
+const sheet=h=>{$("#pop").innerHTML=`<div class="ov"><div class="blob o"></div><div class="blob u"></div><div class="glass"><button class="alt x" onclick="closePop()">✕</button>${h}</div></div>`};
+function closePop(){popId=null;$("#pop").innerHTML="";setTimeout(maybePop,700)}
+function markSeen(id){const s=ST.user.seen||(ST.user.seen=[]);if(!s.includes(id)){s.push(id);api("seen",{id})}}
+function maybePop(){
+  if(!ST.user||!ST.joined||popId!==null||$(".fx"))return;
+  const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName))return;
+  const k=openTasks().find(k=>!waiting(k.id)&&!(ST.user.seen||[]).includes(k.id));if(!k)return;
+  popId=k.id;tg?.HapticFeedback?.notificationOccurred("success");
+  sheet(`<div class="orb" style="font-size:54px">🎁</div><div class="mut">${t("newtask")}</div><h2>${esc(k.title)}</h2><div class="amt">+${money(k.reward)}</div>
+  <button onclick="taskDetail(${k.id})">${t("okgo")}</button>`);
+  $("#pop .x").onclick=()=>{markSeen(k.id);closePop()};
+}
+const taskURL=v=>{v=String(v||"").trim();if(/^@[A-Za-z0-9_]{4,}$/.test(v))return"https://t.me/"+v.slice(1);if(/^(t\.me|telegram\.me)\/\S+$/i.test(v))return"https://"+v;return/^https?:\/\/\S+$/i.test(v)?v:""};
+function openTaskLink(id){const k=ST.tasks.find(x=>x.id===id),u=taskURL(k&&(k.link||k.ch));if(!u)return;if(!tg)return window.open(u);/^https?:\/\/t\.me\//i.test(u)?tg.openTelegramLink(u):tg.openLink(u)}
+const copyTask=id=>copy(ST.tasks.find(x=>x.id===id).link);
+function taskDetail(id){
+  const k=(ST.tasks||[]).find(x=>x.id===id);if(!k)return closePop();
+  popId=id;markSeen(id);
+  const target=k.link||k.ch,isLink=!!taskURL(target);
+  sheet(`<div class="mut" style="padding:0 40px">${t("taskinfo")}</div><h2 style="padding:0 40px">${esc(k.title)}</h2><div class="amt">+${money(k.reward)}</div>
+  <div class="mut" style="text-align:left">📖 ${t("guide")}</div><div class="box">${esc(k.desc)}</div>
+  ${target?`<div class="mut" style="text-align:left;margin-top:12px">🔗 ${t("target")}</div><div class="box" style="color:var(--blue)">${esc(target)}</div>
+  ${isLink?`<button class="b" onclick="openTaskLink(${id})">🚀 ${t("openl")}</button>`:`<button class="b" onclick="copyTask(${id})">📋 ${t("copyc")}</button>`}`:""}
+  ${k.ch&&k.link?`<button class="alt" onclick="joinCh('${esc(k.ch)}')">${t("jbtn")} ${esc(k.ch)}</button>`:""}
+  ${waiting(id)?`<div class="mut" style="margin-top:14px">⏳ ${t("review")}</div>`:`${k.ch?"":`<textarea id="proof" maxlength="500" placeholder="${t("proofph")}"></textarea>`}<button class="g" onclick="finishTask(${id})">✅ ${k.ch?t("checkpay"):t("sendproof")}</button>`}`);
+}
+let finishing=false;
+async function finishTask(id){
+  if(finishing)return;finishing=true;
+  const proof=$("#proof")?.value||"";const r=await api("taskdone",{id,proof});finishing=false;
+  if(!r.ok){if(r.msg){tg?.HapticFeedback?.notificationOccurred("error");toast(r.msg)}return}
+  Object.assign(ST,r);toast(r.got?t("gotr")+money(r.got):t("sent"));closePop();render();
+}
+/* ===== LIQUID GLASS JOIN LOCK ===== */
+const LOCK=`<svg width="72" height="72" viewBox="0 0 100 100" fill="none"><path class="shackle" d="M32 48V32a18 18 0 0 1 36 0v16" stroke="#9fd8ff" stroke-width="10" stroke-linecap="round"/><rect x="20" y="44" width="60" height="46" rx="16" fill="url(#lg)" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><circle cx="50" cy="63" r="7" fill="#0a0604"/><rect x="46.5" y="64" width="7" height="15" rx="3.5" fill="#0a0604"/><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd08a"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs></svg>`;
+function showLock(){
+  if(ST.joined!==false)return;
+  popId=null;$("#pop").innerHTML="";
+  const g=ST.gate||[],n=g.filter(x=>x.ok).length;
+  const rows=g.map(x=>`<div class="chrow ${x.ok?"in":""}">📢<span>${esc(x.ch)}</span>${x.ok?`<b class="ok">✔</b>`:`<button class="b" onclick="joinCh('${esc(x.ch)}')">${t("jbtn")}</button>`}</div>`).join("");
+  const html=`<div class="blob o"></div><div class="blob u"></div><div class="glass"><div class="orb">${LOCK}</div><h2>${t("locked")}</h2><div class="mut">${t("must")} • ${n}/${g.length}</div>${rows}<button onclick="verifyJoin()" style="margin-top:18px">${t("verify")}</button><button class="alt" onclick="toggleLang()">${L==="en"?"አማርኛ":"English"}</button></div>`;
+  const o=$("#lock .ov");if(!o)$("#lock").innerHTML=`<div class="ov">${html}</div>`;else if(o.dataset.k!==L+JSON.stringify(g))o.innerHTML=html;
+  $("#lock .ov").dataset.k=L+JSON.stringify(g);
+}
+let checking=false;
+async function verifyJoin(quiet){
+  if(checking)return;checking=true;const r=await api("verify");checking=false;
+  if(!r.ok){if(!quiet&&r.msg)toast(r.msg);return}
+  Object.assign(ST,r);
+  if(!r.joined){showLock();if(!quiet){tg?.HapticFeedback?.notificationOccurred("error");toast(t("notj"));const c=$("#lock .glass");if(c){c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}}return}
+  const c=$("#lock .glass");render();
+  if(c){c.classList.add("open");toast(t("elig"));setTimeout(()=>{$("#lock").innerHTML="";maybePop()},900)}
+}
+/* ===== ADMIN (owner only) ===== */
+const small='style="width:auto;padding:8px 13px;margin:0 0 4px"';
+function adminUI(){
+  return `${ST.storageWarn?`<div class="card bad">⚠️ Database not connected. Balances will be erased on restart. Add the UPSTASH settings.</div>`:""}
+  <div class="card"><div class="mut">📌 ${t("tasksT")}</div>
+  <input id="ttl" maxlength="80" placeholder="${t("tt")}"><textarea id="tds" maxlength="1500" placeholder="${t("tdesc")}"></textarea><input id="tln" maxlength="500" placeholder="${t("tlink")}"><input id="trw" type="number" inputmode="decimal" step="0.1" placeholder="${t("tr")}"><input id="tch" placeholder="${t("tauto")}">
+  <button class="g" onclick="addTask()">${t("addtask")}</button>
+  ${(ST.tasks||[]).map(k=>`<div class="row"><span>${esc(k.title)}<br><span class="mut">+${money(k.reward)} · ✔ ${k.claims||0}${k.ch?" · "+esc(k.ch):""}</span></span><button class="red" onclick="adm('deltask',{id:${k.id}})">✕</button></div>`).join("")}</div>
+  <div class="card"><div class="mut">📝 ${t("proofs")} • ${(ST.subs||[]).length}</div>
+  ${(ST.subs||[]).map(x=>`<div class="row"><span style="word-break:break-word">${esc(x.title)} · +${money(x.reward)}<br><span class="mut">${esc(x.name)} (${x.uid})<br>${esc(x.proof)}</span></span><span style="display:flex;gap:6px"><button class="g" ${small} onclick="adm('review',{id:${x.id},ok:true})">✔</button><button class="red" onclick="adm('review',{id:${x.id},ok:false})">✕</button></span></div>`).join("")}</div>
+  <div class="card"><div class="mut">💸 ${t("wds")} • ${(ST.wds||[]).length} · 👥 ${t("users")}: ${ST.userCount||0}</div>
+  ${(ST.wds||[]).map(w=>`<div class="row"><span>${money(w.amt)} · ${esc(w.name)}<br><span class="mut" style="user-select:text">${esc(w.addr)}</span></span><span style="display:flex;gap:6px"><button class="g" ${small} onclick="adm('wdreview',{id:${w.id},ok:true})">${t("paid")}</button><button class="red" onclick="adm('wdreview',{id:${w.id},ok:false})">✕</button></span></div>`).join("")}</div>
+  <div class="card"><div class="mut">${t("ch")}</div>
+  ${(ST.channels||[]).map(c=>`<div class="row"><span>📢 ${esc(c)}</span><button class="red" onclick="adm('delch',{ch:'${esc(c)}'})">✕</button></div>`).join("")}
+  <input id="nch" placeholder="@channel"><button class="b" onclick="adm('addch',{ch:$('#nch').value})">${t("addch")}</button></div>`+promoAdminHTML()}
+async function adm(a,d){if(IS_ADMIN())return act(a,d)}
+async function addTask(){
+  const r=await api("addtask",{title:$("#ttl").value,desc:$("#tds").value,link:$("#tln").value,reward:+$("#trw").value,ch:$("#tch").value});
+  if(!r.ok)return toast(r.msg); // keep the typed form
+  Object.assign(ST,r);toast(t("added"));render();
+}
+/* ===== PROMO CODES ===== */
+Object.assign(I.en,{promo:"PROMO CODE",redeem:"🎟 Redeem",pcode:"Enter a promo code",pgen:"PROMO GENERATOR",pamt:"Birr per code",plim:"Device limit per code",phrs:"Validity (hours)",pqty:"Quantity (max 500)",pch:"Required channels: @ch1, @ch2 (optional)",pgenb:"⚡ Generate Codes",psent:"Sent to your bot chat ✅",plist:"PROMO CODES",pleft:"left",pexpd:"expired",pn10:"Over 10 codes are sent to your private chat with the bot."});
+Object.assign(I.am,{promo:"የፕሮሞ ኮድ",redeem:"🎟 ተቀበል",pcode:"የፕሮሞ ኮድ ያስገቡ",pgen:"የፕሮሞ ኮድ ማመንጫ",pamt:"በአንድ ኮድ ብር",plim:"የመሣሪያ ገደብ በኮድ",phrs:"ዋጋ ያለው ጊዜ (ሰዓት)",pqty:"ብዛት (ከፍተኛ 500)",pch:"የሚያስፈልግ ቻናል: @ch1, @ch2 (አማራጭ)",pgenb:"⚡ ኮድ አመንጭ",psent:"ወደ ቦት ቻትዎ ተልኳል ✅",plist:"የፕሮሞ ኮዶች",pleft:"ቀሪ",pexpd:"አልፏል",pn10:"ከ10 በላይ ኮዶች በቦቱ የግል ቻትዎ ይላካሉ።"});
+function promoAdminHTML(){
+  const ps=(ST.promos||[]),live=ps.filter(p=>Date.now()<=p.exp&&p.used.length<p.lim).length;
+  const nc=ST.newCodes?`<div style="margin-top:10px">${ST.newCodes.map(c=>`<div class="row"><span class="ok">${c}</span><button class="alt" ${small} onclick="copy('${c}')">📋</button></div>`).join("")}</div>`:"";
+  return `<div class="card"><div class="mut">🎟 ${t("pgen")}</div>
+  <input id="pamt" type="number" step="0.1" placeholder="${t("pamt")}"><input id="plim" type="number" placeholder="${t("plim")}"><input id="phrs" type="number" placeholder="${t("phrs")}"><input id="pqty" type="number" placeholder="${t("pqty")}"><input id="pch" placeholder="${t("pch")}">
+  <div class="mut" style="margin-top:8px">${t("pn10")}</div>
+  <button onclick="genPromo()">${t("pgenb")}</button>${nc}</div>
+  <div class="card"><div class="mut">${t("plist")} • ${live}/${ps.length}</div>
+  ${ps.slice(-10).reverse().map(p=>{const h=Math.round((p.exp-Date.now())/36e5);return `<div class="row"><span>${p.code}<br><span class="mut">${money(p.amt)} · ${p.used.length}/${p.lim} · ${h>0?h+"h "+t("pleft"):t("pexpd")}${p.chs.length?" · "+esc(p.chs.join(" ")):""}</span></span><button class="red" onclick="adm('delpromo',{code:'${p.code}'})">✕</button></div>`}).join("")}</div>`}
+async function genPromo(){
+  ST.newCodes=null;
+  const r=await api("genpromo",{amt:+$("#pamt").value,lim:+$("#plim").value,hrs:+$("#phrs").value,qty:+$("#pqty").value,chs:$("#pch").value});
+  if(!r.ok)return toast(r.msg);
+  Object.assign(ST,r);if(r.sent)toast(t("psent"));render();
+}
+async function redeemPromo(){
+  const code=($("#pcode").value||"").trim().toUpperCase();if(!code)return toast(t("pcode"));
+  const r=await api("redeem",{code});if(!r.ok){if(r.msg)toast(r.msg);return}
+  Object.assign(ST,r);toast(t("gotr")+money(r.got));render();
+}
+/* ===== WITHDRAW ANIMATION ===== */
+async function doWd(){
+  await flush();const u=ST.user;if(!u.verified)return toast(t("joinfirst"));
+  const addr=$("#addr").value.trim();if(!addr)return toast(t("addr"));
+  const amt=+totalBirr(u).toFixed(4),refs=u.refs;const r=await api("withdraw",{addr});
+  if(!r.ok){if(r.msg)toast(r.msg);return}
+  Object.assign(ST,r);
+  const o=document.createElement("div");o.className="fx";
+  o.innerHTML=`<div class="fxcard"><div id="stage"><div class="vault" id="v">👛</div><div class="step" id="st">${t("s1")}</div></div></div>`;
+  document.body.appendChild(o);const card=o.querySelector(".fxcard");
+  for(let i=0;i<8;i++){const c=document.createElement("div");c.className="coin";c.textContent="🪙";c.style.left=(12+Math.random()*70)+"%";c.style.animationDelay=i*.09+"s";card.appendChild(c)}
+  const sl=ms=>new Promise(r=>setTimeout(r,ms));
+  await sl(1100);$("#st").textContent=t("s2");$("#v").textContent="💼";
+  await sl(700);$("#st").textContent=t("s3");$("#v").classList.add("fly");
+  await sl(800);
+  $("#stage").innerHTML=`<svg class="chk" viewBox="0 0 110 110" fill="none" stroke="#19e68c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><circle cx="55" cy="55" r="46"/><path d="M33 56l16 16 29-32"/></svg><div class="bal" style="font-size:34px;margin-top:10px">${money(amt)}</div><div class="step ok">${t("done")}</div><div class="mut">${t("wait")}</div><button class="g" onclick="this.closest('.fx').remove()">OK</button>`;
+  tg?.HapticFeedback?.notificationOccurred("success");
+  for(let i=0;i<45;i++){const c=document.createElement("div");c.className="conf";c.style.left=Math.random()*100+"vw";c.style.background=["#2ea8ff","#19e68c","#ff8a1f","#fff"][i%4];c.style.animationDelay=Math.random()*.5+"s";c.style.borderRadius=i%2?"50%":"2px";document.body.appendChild(c);setTimeout(()=>c.remove(),2800)}
+  render();
+}
+/* ===== EXTRA TEXT ===== */
+Object.assign(I.en,{sp:"SPONSOR TASKS",spnone:"No sponsor tasks right now. Check back soon.",claim:"Claim",claimed:"Claimed ✔",joinchk:"Join the channel first ❌",taken:"Already claimed",gotr:"Reward added: ",tt:"Task title",tr:"Reward (Birr)",tch:"@sponsorchannel",addtask:"➕ Add Sponsor Task",tasksT:"SPONSOR TASKS",swtbal:"SWT BALANCE",adtitle:"WATCH 5 ADS = +50 TAPS",bonus:"Bonus taps",ontap:"Base taps",fire:"ON FIRE!",gift:"BONUS UNLOCKED!",addone:"Ad watched",taps:"TAPS"});
+Object.assign(I.am,{sp:"የስፖንሰር ተግባራት",spnone:"አሁን ምንም ተግባር የለም። ቆይተው ይመልከቱ።",claim:"ተቀበል",claimed:"ተቀብለዋል ✔",joinchk:"መጀመሪያ ቻናሉን ይቀላቀሉ ❌",taken:"ቀድሞ ተቀብለዋል",gotr:"ሽልማት ተጨምሯል: ",tt:"የተግባር ርዕስ",tr:"ሽልማት (ብር)",tch:"@sponsorchannel",addtask:"➕ ተግባር ጨምር",tasksT:"የስፖንሰር ተግባራት",swtbal:"የSWT ቀሪ ሂሳብ",adtitle:"5 ማስታወቂያ = +50 ንካ",bonus:"ተጨማሪ ንካ",ontap:"መደበኛ ንካ",fire:"እሳት ነው!",gift:"ሽልማት ተከፍቷል!",addone:"ማስታወቂያ ታይቷል",taps:"ንካ"});
+
+Object.assign(I.en,{tasksN:"Tasks",tasksT:"TASKS",spnone:"No tasks right now. Check back soon.",locked:"App Locked",neterr:"Connection problem. Try again.",view:"View",review:"In review",newtask:"✨ NEW TASK",okgo:"OK, Continue →",taskinfo:"TASK DETAILS",guide:"DESCRIPTION / GUIDE",target:"TASK / LINK / COMMAND",openl:"Open Task",copyc:"Copy Command",proofph:"Finished? Write your proof (username, ID, what you did…)",checkpay:"I Joined – Pay Me",sendproof:"I Finished – Send Proof",sent:"Proof sent. You get paid after approval ✅",added:"Task added ✅",addtask:"➕ Add Task",tdesc:"Full description / guide",tlink:"Link or command (optional)",tauto:"Auto-check channel @name (optional, bot must be admin)",proofs:"TASK PROOFS",openTg:"Open this app from the Telegram bot.",retry:"Retry",tr:"Paid amount (Birr)"});
+Object.assign(I.am,{tasksN:"ተግባር",tasksT:"ተግባራት",spnone:"አሁን ምንም ተግባር የለም። ቆይተው ይመልከቱ።",locked:"መተግበሪያው ተቆልፏል",neterr:"የግንኙነት ችግር። እንደገና ይሞክሩ።",view:"ይመልከቱ",review:"በመገምገም ላይ",newtask:"✨ አዲስ ተግባር",okgo:"እሺ፣ ቀጥል →",taskinfo:"የተግባር ዝርዝር",guide:"መግለጫ / መመሪያ",target:"ተግባር / ሊንክ / ትዕዛዝ",openl:"ተግባሩን ክፈት",copyc:"ትዕዛዙን ቅዳ",proofph:"ጨርሰዋል? ማረጋገጫዎን ይጻፉ",checkpay:"ተቀላቅያለሁ – ክፈለኝ",sendproof:"ጨርሻለሁ – ማረጋገጫ ላክ",sent:"ማረጋገጫው ተልኳል። ከጸደቀ በኋላ ይከፈልዎታል ✅",added:"ተግባሩ ተጨምሯል ✅",addtask:"➕ ተግባር ጨምር",tdesc:"ሙሉ መግለጫ / መመሪያ",tlink:"ሊንክ ወይም ትዕዛዝ (አማራጭ)",tauto:"በራስ የሚረጋገጥ ቻናል @name (አማራጭ)",proofs:"የተግባር ማረጋገጫዎች",openTg:"መተግበሪያውን ከቴሌግራም ቦት ይክፈቱ።",retry:"እንደገና ሞክር",tr:"የክፍያ መጠን (ብር)"});
+
+/* ===== TAP TAP ===== */
+let pend=0,flT,combo=0,comboT,lastTap=0;
+const RING=741.4;
+function tapState(){const u=ST.user,S=ST.set;if(u.tapWin&&Date.now()-u.tapWin>=36e5){u.taps=0;u.tapWin=0}
+  const baseLeft=Math.max(0,S.tapBase-u.taps),bonus=u.bonus||0;return{lim:S.tapBase,baseLeft,bonus,left:baseLeft+bonus}}
+function applyLocal(u,k){ // base taps first, then bonus taps
+  const S=ST.set,fb=Math.max(0,Math.min(k,S.tapBase-u.taps)),fo=Math.max(0,Math.min(k-fb,u.bonus||0));
+  u.taps+=fb;u.bonus=(u.bonus||0)-fo;u.swt=+((u.swt||0)+(fb+fo)*S.tapReward).toFixed(3);return fb+fo}
+function tapUI(){const u=ST.user,{lim,baseLeft,bonus,left}=tapState();
+return `<div class="card" id="tapcard"><div class="mut">🪙 ${t("swtbal")}</div><div class="bal" id="tapbal">${swtFmt(u.swt||0)}</div>
+<div class="mut" id="tapbirr">≈ ${money(toBirr(u.swt||0))} · 1 SWT = ${CONFIG.SWT_RATE} ${t("b")}</div>
+<div class="tapwrap"><div class="stage2" id="stage2">
+ <div class="orbit"><i style="transform:translate(-50%,-50%) rotate(0deg) translateY(-118px)"></i><i style="transform:translate(-50%,-50%) rotate(120deg) translateY(-118px)"></i><i style="transform:translate(-50%,-50%) rotate(240deg) translateY(-118px)"></i></div>
+ <svg class="ringsvg" viewBox="0 0 260 260"><circle class="rbg" cx="130" cy="130" r="118"/><circle class="rfg" id="tapring" cx="130" cy="130" r="118" style="stroke-dashoffset:${RING*(1-baseLeft/lim)}"/></svg>
+ <div class="tapbtn ${left?"":"off"}" id="tapbtn" onpointerdown="doTap(event)"><svg width="120" height="120" viewBox="0 0 100 100"><polygon points="50,4 58,30 80,20 70,42 96,50 70,58 82,84 56,70 50,96 42,70 18,82 30,58 4,50 30,42 18,20 42,30" fill="#eaf6ff" stroke="#eaf6ff" stroke-width="9" stroke-linejoin="round"/><ellipse cx="42" cy="50" rx="4.5" ry="6.5" fill="#0a4fa8"/><ellipse cx="58" cy="50" rx="4.5" ry="6.5" fill="#0a4fa8"/></svg></div>
+</div></div>
+<div class="combo" id="combo"></div>
+<div class="row"><span>${t("left")} <span class="bonuschip" id="tapbonus" style="${bonus?"":"display:none"}">⚡ +${bonus}</span></span><span class="ok" id="tapleft">${left}</span></div>
+<div class="row"><span>${t("resets")}</span><span id="tapreset">—:—</span></div></div>
+`}
+function updTap(){if(ST.tab!=="tap")return;const a=$("#tapbal");if(!a)return;const u=ST.user,{lim,baseLeft,bonus,left}=tapState();
+ a.textContent=swtFmt(u.swt||0);$("#tapbirr").textContent="≈ "+money(toBirr(u.swt||0))+" · 1 SWT = "+CONFIG.SWT_RATE+" "+t("b");
+ $("#tapleft").textContent=left;const r=$("#tapring");r.style.strokeDashoffset=RING*(1-baseLeft/lim);r.classList.toggle("low",baseLeft/lim<.25);
+ const bc=$("#tapbonus");bc.style.display=bonus?"":"none";bc.textContent="⚡ +"+bonus;const bn=$("#bonusn");if(bn)bn.textContent="⚡ "+bonus;
+ $("#tapbtn").classList.toggle("off",!left)}
+function burst(x,y,n){const cols=["#2ea8ff","#19e68c","#ff8a1f","#ffffff","#ffc37a"];
+ for(let i=0;i<n;i++){const s=document.createElement("div"),a=Math.random()*6.28,d=40+Math.random()*60;s.className="sp";
+  s.style.cssText=`left:${x}px;top:${y}px;background:${cols[i%5]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;box-shadow:0 0 10px ${cols[i%5]}`;
+  document.body.appendChild(s);setTimeout(()=>s.remove(),700)}}
+function doTap(e){const u=ST.user,S=ST.set;if(!tapState().left){tg?.HapticFeedback?.notificationOccurred("error");return toast(t("full"))}
+ if(!u.tapWin)u.tapWin=Date.now();applyLocal(u,1);pend++;
+ tg?.HapticFeedback?.impactOccurred(combo>=10?"medium":"light");
+ const b=$("#tapbtn"),rc=b.getBoundingClientRect();
+ b.style.setProperty("--rx",((e.clientY-rc.top-rc.height/2)/rc.height*-28)+"deg");b.style.setProperty("--ry",((e.clientX-rc.left-rc.width/2)/rc.width*28)+"deg");
+ b.classList.add("p");setTimeout(()=>b.classList.remove("p"),90);
+ const st=$("#stage2"),w=document.createElement("div");w.className="wave";st.appendChild(w);setTimeout(()=>w.remove(),620);
+ burst(e.clientX,e.clientY,combo>=10?10:6);
+ const f=document.createElement("div");f.className="fl";f.textContent="+"+S.tapReward+" SWT";f.style.left=e.clientX-34+(Math.random()*40-20)+"px";f.style.top=e.clientY-40+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),900);
+ // combo (visual only)
+ const now=Date.now();combo=now-lastTap<500?combo+1:1;lastTap=now;
+ const cb=$("#combo");if(combo>=5){cb.textContent=(combo>=25?"🔥🔥 ":"🔥 ")+"x"+combo;cb.classList.remove("bump");void cb.offsetWidth;cb.classList.add("bump")}
+ st.classList.toggle("hot",combo>=10);
+ if(combo>0&&combo%25===0){const c=$("#tapcard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");cb.textContent="🔥🔥 "+t("fire")+" x"+combo;burst(e.clientX,e.clientY,22);tg?.HapticFeedback?.notificationOccurred("success")}
+ clearTimeout(comboT);comboT=setTimeout(()=>{combo=0;const c=$("#combo");if(c)c.textContent="";const s=$("#stage2");if(s)s.classList.remove("hot")},900);
+ updTap();clearTimeout(flT);flT=setTimeout(flush,600)}
+async function flush(){if(!pend||!ST.user)return;const n=pend;pend=0;const r=await api("tap",{n});if(r.net)pend+=n;if(r.user){ST.user=r.user;if(pend)applyLocal(ST.user,pend);updTap()}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
+setInterval(()=>{if(ST.tab!=="tap"||!ST.user)return;const u=ST.user,el=$("#tapreset");if(!el)return;if(u.tapWin){const r=36e5-(Date.now()-u.tapWin);if(r<=0){u.taps=0;u.tapWin=0;updTap();el.textContent="—:—"}else el.textContent=String(Math.floor(r/6e4)).padStart(2,"0")+":"+String(Math.floor(r/1e3)%60).padStart(2,"0")}else el.textContent="—:—"},1000);
+/* ===== BOOT + LIVE REFRESH ===== */
+async function refresh(){
+  if(!ST.user||document.hidden)return;
+  if(ST.joined===false)return;
+  const r=await api("poll");if(!r.ok)return;
+  const before=JSON.stringify([ST.user.bal,ST.user.refs,ST.tasks,ST.pendingTasks,ST.user.done,ST.log]);
+  if(pend)delete r.user;
+  Object.assign(ST,r);
+  if(!r.joined){showLock();return}
+  const a=document.activeElement,typing=a&&/INPUT|TEXTAREA/.test(a.tagName);
+  // never redraw forms the person may be filling in
+  if(before!==JSON.stringify([ST.user.bal,ST.user.refs,ST.tasks,ST.pendingTasks,ST.user.done,ST.log])&&!typing&&["home","tasks"].includes(ST.tab)&&!$("#pcode")?.value)render();
+  maybePop();
+}
+setInterval(refresh,10000);
+// coming back after joining a channel unlocks automatically
+const back=()=>{if(document.hidden||!ST.user)return;if(ST.joined===false)verifyJoin(true);else refresh()};
+document.addEventListener("visibilitychange",back);tg?.onEvent?.("activated",back);window.addEventListener("focus",back);
+async function boot(){
+  const msg=(m,btn)=>$("#app").innerHTML=`<div class="card" style="text-align:center">${esc(m)}${btn?`<button onclick="boot()">${t("retry")}</button>`:""}</div>`;
+  if(!tg?.initData)return msg(t("openTg"));
+  msg("⏳");
+  const r=await api("init");
+  if(!r.ok)return msg(r.msg||t("neterr"),true);
+  Object.assign(ST,r);render();
+  if(!r.joined)showLock();else maybePop();
+}
+document.documentElement.lang=L;
+boot();
+</script></body></html>
